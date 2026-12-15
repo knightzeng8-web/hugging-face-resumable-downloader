@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.part
+*.part
+*.hf-job.json
+*.hf.log
+*.hf.lock
+downloads/
+.venv/
+venv/
