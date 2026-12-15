@@ -6,8 +6,9 @@ The core downloader is plain Python and works on any platform with Python 3.10+.
 
 中文说明见 [docs/zh-CN.md](docs/zh-CN.md).
 
-## Why this exists
+## Advantages
 
+- **Interruptions never cost you the download.** This is the case that motivated the tool: switching a VPN changed the CDN edge and the server closed the transfer mid-stream; a Ctrl+C or a restart in another client then found an empty download directory and re-downloaded from byte 0. Here every received byte is appended to `<file>.part` immediately, so the next run requests the range starting at the current `.part` size — whether the interruption was a VPN/CDN switch, Ctrl+C, a killed process, or a reboot. Verified in practice across several network switches with 36 GB of GGUF shards.
 - **Resume from the exact byte already on disk.** Every retry re-resolves a fresh signed URL from the pinned commit and asks for the range starting at the current `.part` size.
 - **Pinned content.** The first run stores the repository commit, exact file size, and checksum (SHA-256 for LFS/Xet files, Git blob SHA-1 for regular files) in a `.hf-job.json` file. Later runs reuse that identity; a moving `main` branch cannot silently change the bytes mid-download.
 - **Verify before publishing.** The `.part` file is renamed to the final filename only after the size and checksum match. A bad download is never handed to a model runner.
